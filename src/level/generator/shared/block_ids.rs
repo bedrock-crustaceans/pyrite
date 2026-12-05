@@ -49,7 +49,7 @@ pub struct BlockIds {
 
 impl BlockIds {
     pub fn resolve(registry: &BlockRegistry) -> Self {
-        let id = |identifier: &str| registry.get_block_id(identifier).unwrap_or(0);
+        let id = |identifier: &str| registry.get_block_id(identifier).map_or(0, i32::from);
         Self {
             air: id(block_id::AIR),
             stone: id(block_id::STONE),
@@ -92,7 +92,7 @@ impl BlockIds {
             pumpkin_facings: ["south", "west", "north", "east"].map(|facing| {
                 registry
                     .get_block_id_with_states(block_id::CARVED_PUMPKIN, &[("minecraft:cardinal_direction", BlockState::Enum(facing.into()))])
-                    .unwrap_or(0)
+                    .map_or(0, i32::from)
             }),
             cactus: id(block_id::CACTUS),
             snow_layer: id(block_id::SNOW_LAYER),

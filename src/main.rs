@@ -1,12 +1,7 @@
-use bevy_app::{App, Startup};
-use bevy_ecs::prelude::IntoScheduleConfigs;
+use bevy_app::App;
 use chorus::DefaultPlugins;
-use chorus::registry::StartupStage;
-use pyrite::level::override_level;
+use pyrite::level::BetaGeneratorsPlugin;
 
 fn main() {
-    App::new()
-        .add_plugins(DefaultPlugins)
-        .add_systems(Startup, override_level.in_set(StartupStage::Dimensions))
-        .run();
+    App::new().add_plugins(DefaultPlugins).add_plugins(BetaGeneratorsPlugin).run();
 }

@@ -1,27 +1,24 @@
 use crate::level::generator::nether::NetherGenerator;
 use crate::level::generator::overworld::OverworldGenerator;
 use crate::level::generator::seed::parse_seed;
-use bevy_ecs::prelude::Res;
-use bevy_ecs::system::ResMut;
-use chorus::core::config::LevelConfig;
+use bevy_app::{App, Plugin};
+use chorus::core::schedule::Budget;
 use chorus::level::dimension_type::DimensionType;
-use chorus::level::level::Level;
-use chorus::registry::block_registry::BlockRegistry;
+use chorus::level::generator::dimension::Dimension;
+use chorus::level::generators::{AppGeneratorExt, SpawnStep};
 
 pub mod generator;
 
-pub fn override_level(mut level: ResMut<Level>, registry: Res<BlockRegistry>, config: Res<LevelConfig>) {
-    if level.is_new() {
-        level.seed = config.seed.parse_with(parse_seed);
+pub struct BetaGeneratorsPlugin;
+
+impl Plugin for BetaGeneratorsPlugin {
+    fn build(&self, app: &mut App) {
+        app.set_seed_parser(parse_seed)
+            .set_generator(DimensionType::Overworld, |ctx| OverworldGenerator::new(ctx.seed, ctx.blocks))
+            .set_generator(DimensionType::Nether, |ctx| NetherGenerator::new(ctx.seed, ctx.blocks))
+            .set_spawn_finder(DimensionType::Overworld, |ctx| {
+                let spawn = OverworldGenerator::new(ctx.seed, ctx.blocks).find_spawn();
+                move |_: &mut Dimension, _: Budget| SpawnStep::Found(spawn)
+            });
     }
-
-    let overworld = OverworldGenerator::new(level.seed, &registry);
-    let nether = NetherGenerator::new(level.seed, &registry);
-
-    if level.is_new() {
-        level.spawn = overworld.find_spawn();
-    }
-
-    level.insert_dimension(DimensionType::Overworld, overworld);
-    level.insert_dimension(DimensionType::Nether, nether);
 }

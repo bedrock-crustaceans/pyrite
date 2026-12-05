@@ -45,7 +45,7 @@ pub struct BlockIds {
 
 impl BlockIds {
     fn resolve(registry: &BlockRegistry) -> Self {
-        let id = |identifier: &str| registry.get_block_id(identifier).unwrap_or(0);
+        let id = |identifier: &str| registry.get_block_id(identifier).map_or(0, i32::from);
         Self {
             air: id(block_id::AIR),
             netherrack: id(block_id::NETHERRACK),
